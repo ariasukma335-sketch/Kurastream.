@@ -6,14 +6,14 @@ import type {
   HomeAnimeItem,
   ScheduleDayGroup,
 } from '../types/anime';
+import {apiRequestJson} from './apiBase';
 
 async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  const payload = await res.json().catch(() => ({}));
+  const res = await apiRequestJson<T & {error?: string}>(url);
   if (!res.ok) {
-    throw new Error(payload?.error || `Request gagal (${res.status})`);
+    throw new Error(res.data?.error || `Request gagal (${res.status})`);
   }
-  return payload as T;
+  return res.data as T;
 }
 
 export async function fetchHomeFeed(): Promise<{

@@ -1,3 +1,5 @@
+import {apiRequestJson} from './apiBase';
+
 export interface XenditPublicConfig {
   configured: boolean;
   isTestMode: boolean;
@@ -31,12 +33,13 @@ export function markInvoiceClaimedLocally(invoiceId: string): void {
 
 export async function fetchXenditConfig(): Promise<XenditPublicConfig> {
   try {
-    const res = await fetch('/api/xendit/config', {cache: 'no-store'});
+    const res = await apiRequestJson<Partial<XenditPublicConfig>>('/api/xendit/config', {
+      cache: 'no-store',
+    });
     if (!res.ok) return {configured: false, isTestMode: false};
-    const data = (await res.json()) as Partial<XenditPublicConfig>;
     return {
-      configured: Boolean(data.configured),
-      isTestMode: Boolean(data.isTestMode),
+      configured: Boolean(res.data.configured),
+      isTestMode: Boolean(res.data.isTestMode),
     };
   } catch {
     return {configured: false, isTestMode: false};
@@ -58,12 +61,12 @@ export async function createXenditInvoice(params: {
   points: number;
   isTestMode: boolean;
 }> {
-  const res = await fetch('/api/xendit/create-invoice', {
+  const res = await apiRequestJson<Record<string, unknown>>('/api/xendit/create-invoice', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(params),
+    body: params,
   });
-  const data = (await res.json()) as Record<string, unknown>;
+  const data = res.data;
   if (!res.ok) {
     throw new Error(String(data.error || 'Gagal membuat tagihan Xendit.'));
   }
@@ -84,13 +87,14 @@ export async function checkXenditInvoiceStatus(invoiceId: string): Promise<{
   claimed: boolean;
   paymentChannel: string;
 }> {
-  const res = await fetch(`/api/xendit/status/${encodeURIComponent(invoiceId)}`, {
-    cache: 'no-store',
-  });
+  const res = await apiRequestJson<Record<string, unknown>>(
+    `/api/xendit/status/${encodeURIComponent(invoiceId)}`,
+    {cache: 'no-store'},
+  );
   if (!res.ok) {
     return {status: 'PENDING', paid: false, claimed: false, paymentChannel: ''};
   }
-  const data = (await res.json()) as Record<string, unknown>;
+  const data = res.data;
   return {
     status: String(data.status || 'PENDING'),
     paid: Boolean(data.paid),
@@ -111,12 +115,15 @@ export async function claimXenditInvoice(
   amount: number;
   paymentChannel: string;
 }> {
-  const res = await fetch(`/api/xendit/claim/${encodeURIComponent(invoiceId)}`, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({uid}),
-  });
-  const data = (await res.json()) as Record<string, unknown>;
+  const res = await apiRequestJson<Record<string, unknown>>(
+    `/api/xendit/claim/${encodeURIComponent(invoiceId)}`,
+    {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: {uid},
+    },
+  );
+  const data = res.data;
   if (!res.ok) {
     throw new Error(String(data.error || 'Pembayaran belum terkonfirmasi lunas di Xendit.'));
   }

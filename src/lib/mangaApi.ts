@@ -6,14 +6,14 @@ import type {
   MangaSortOption,
   MangaTypeFilter,
 } from '../types/manga';
+import {apiRequestJson} from './apiBase';
 
 async function fetchMangaJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  const payload = await res.json().catch(() => ({}));
+  const res = await apiRequestJson<T & {error?: string}>(url);
   if (!res.ok) {
-    throw new Error(payload?.error || `Gagal memuat data manga (${res.status})`);
+    throw new Error(res.data?.error || `Gagal memuat data manga (${res.status})`);
   }
-  return payload as T;
+  return res.data as T;
 }
 
 export async function fetchMangaHome(): Promise<MangaHomeData> {

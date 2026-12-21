@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {Film} from 'lucide-react';
+import {apiUrl} from '../lib/apiBase';
 
 interface AnimePosterProps {
   src?: string;
@@ -14,7 +15,7 @@ export function AnimePoster({src, alt, className = ''}: AnimePosterProps) {
     stage === 'direct'
       ? src
       : stage === 'proxy' && src
-        ? `/api/img?url=${encodeURIComponent(src)}`
+        ? apiUrl(`/api/img?url=${encodeURIComponent(src)}`)
         : undefined;
 
   if (!resolvedSrc || stage === 'fallback') {
