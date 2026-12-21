@@ -1,0 +1,6 @@
+{
+  "name": "KuraStream",
+  "description": "Platform streaming anime subtitle Indonesia terlengkap dengan antarmuka Liquid Glass dan katalog Wajik45 Anime API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

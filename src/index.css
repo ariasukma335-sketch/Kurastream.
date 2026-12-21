@@ -1,0 +1,1175 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #07070b;
+    color: #f4f4f6;
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+  }
+
+  body {
+    touch-action: pan-y;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Ultra-light Liquid Glass Material (zero blur, minimal shadow for 60fps mobile scrolling) */
+.liquid-glass {
+  position: relative;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(255, 255, 255, 0.045) 100%
+    ),
+    rgba(13, 13, 22, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.liquid-glass-subtle {
+  position: relative;
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.015) 55%,
+      rgba(255, 255, 255, 0.03) 100%
+    ),
+    rgba(18, 18, 29, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.liquid-glass-pill {
+  position: relative;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.035) 50%,
+      rgba(255, 255, 255, 0.08) 100%
+    ),
+    rgba(14, 14, 24, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 10px 24px -8px rgba(0, 0, 0, 0.78),
+    inset 0 1px 1px rgba(255, 255, 255, 0.34);
+}
+
+.liquid-glass-orange {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(251, 146, 60, 0.92) 0%,
+    rgba(249, 115, 22, 0.88) 50%,
+    rgba(234, 88, 12, 0.94) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 8px 20px -6px rgba(249, 115, 22, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Animated Galaxy Name Gradient for Premium Members */
+@keyframes galaxy-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.galaxy-name-text {
+  background-image: linear-gradient(
+    90deg,
+    #38bdf8 0%,
+    #a855f7 22%,
+    #f472b6 44%,
+    #60a5fa 66%,
+    #c084fc 84%,
+    #38bdf8 100%
+  );
+  background-size: 260% 260%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: galaxy-shimmer 5.5s ease-in-out infinite;
+}
+
+/* Cinematic Moving Anime Banner Motion */
+@keyframes anime-banner-pan-a {
+  0% {
+    transform: scale(1.06) translate3d(-1.5%, -0.8%, 0);
+  }
+  50% {
+    transform: scale(1.16) translate3d(1.6%, 1.0%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-1.5%, -0.8%, 0);
+  }
+}
+
+@keyframes anime-banner-pan-b {
+  0% {
+    transform: scale(1.12) translate3d(1.4%, -1.0%, 0);
+  }
+  50% {
+    transform: scale(1.05) translate3d(-1.4%, 1.0%, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(1.4%, -1.0%, 0);
+  }
+}
+
+.anime-banner-motion-a {
+  animation: anime-banner-pan-a 16s ease-in-out infinite;
+}
+
+.anime-banner-motion-b {
+  animation: anime-banner-pan-b 18s ease-in-out infinite;
+}
+
+.anime-banner-paused {
+  animation-play-state: paused !important;
+}
+
+/* Rarity Frame Glows for Avatars & Gacha */
+@keyframes legend-glow-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 18px rgba(251, 191, 36, 0.72),
+      0 0 38px rgba(249, 115, 22, 0.45),
+      inset 0 0 10px rgba(254, 243, 199, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 28px rgba(251, 191, 36, 0.95),
+      0 0 54px rgba(244, 63, 94, 0.55),
+      inset 0 0 14px rgba(255, 255, 255, 0.55);
+  }
+}
+
+@keyframes epic-glow-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 16px rgba(168, 85, 247, 0.65),
+      0 0 32px rgba(99, 102, 241, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 26px rgba(192, 132, 252, 0.9),
+      0 0 46px rgba(236, 72, 153, 0.4);
+  }
+}
+
+.legend-ring-glow {
+  animation: legend-glow-pulse 2.8s ease-in-out infinite;
+}
+
+.epic-ring-glow {
+  animation: epic-glow-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes obito-eye-awaken-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  24% {
+    transform: rotate(90deg) scale(1);
+  }
+  38% {
+    transform: rotate(620deg) scale(1.07);
+  }
+  48% {
+    transform: rotate(900deg) scale(1.02);
+  }
+  80% {
+    transform: rotate(1080deg) scale(1);
+  }
+  92% {
+    transform: rotate(1260deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(1440deg) scale(1);
+  }
+}
+
+@keyframes obito-tomoe-morph {
+  0%, 24% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  34% {
+    opacity: 0.92;
+    transform: scale(1.12) rotate(120deg);
+  }
+  42% {
+    opacity: 0;
+    transform: scale(0.72) rotate(260deg);
+  }
+  84% {
+    opacity: 0;
+    transform: scale(0.78) rotate(260deg);
+  }
+  92% {
+    opacity: 0.85;
+    transform: scale(1.06) rotate(330deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(360deg);
+  }
+}
+
+@keyframes obito-mangekyou-morph {
+  0%, 28% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-140deg);
+  }
+  38% {
+    opacity: 0.9;
+    transform: scale(1.08) rotate(-18deg);
+  }
+  44%, 82% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  90% {
+    opacity: 0.25;
+    transform: scale(0.65) rotate(75deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.45) rotate(140deg);
+  }
+}
+
+@keyframes obito-awaken-flash {
+  0%, 29% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  36% {
+    opacity: 0.95;
+    transform: scale(1.05);
+  }
+  46% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+@keyframes obito-kamui-counter {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes obito-aura-pulse {
+  0%, 24% {
+    opacity: 0.52;
+    transform: scale(0.92);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+  46%, 80% {
+    opacity: 0.88;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.52;
+    transform: scale(0.92);
+  }
+}
+
+.sharingan-spin {
+  animation: obito-eye-awaken-spin 10s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.sharingan-tomoe-layer {
+  animation: obito-tomoe-morph 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.sharingan-ms-layer {
+  animation: obito-mangekyou-morph 10s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.sharingan-flash-ring {
+  animation: obito-awaken-flash 10s ease-out infinite;
+}
+
+.kamui-vortex-spin {
+  animation: obito-kamui-counter 14s linear infinite;
+}
+
+.sharingan-glow-pulse {
+  animation: obito-aura-pulse 10s ease-in-out infinite;
+}
+
+/* Offscreen section rendering skip for effortless 60fps scrolling */
+.scroll-section-opt {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 320px;
+}
+
+/* iPhone-style app open / close spring transitions (GPU transform + opacity only) */
+@keyframes ios-app-open-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.86);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ios-app-close-kf {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.84);
+  }
+}
+
+@keyframes ios-tab-fade-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ios-app-open {
+  animation: ios-app-open-kf 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-origin: var(--app-origin-x, 50%) var(--app-origin-y, 45%);
+}
+
+.ios-app-close {
+  animation: ios-app-close-kf 230ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  transform-origin: var(--app-origin-x, 50%) var(--app-origin-y, 45%);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.ios-tab-fade {
+  animation: ios-tab-fade-kf 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Google Play-style 1-click checkout bottom sheet (GPU-only) */
+@keyframes gp-sheet-up-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes gp-check-pop-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gp-sheet-up {
+  animation: gp-sheet-up-kf 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.gp-check-pop {
+  animation: gp-check-pop-kf 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* =====================================================================
+   Legendary Banner & Legend Profile Character Emergence (GPU-only)
+   ===================================================================== */
+
+/* Bold continuous Ken Burns motion for Legend banners (much livelier than Normal) */
+@keyframes legend-kenburns-kf {
+  0% {
+    transform: scale(1.04) translate3d(-2.5%, -1.2%, 0);
+  }
+  50% {
+    transform: scale(1.22) translate3d(2.5%, 1.6%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(-2.5%, -1.2%, 0);
+  }
+}
+
+/* Faster & clearer rotating conic border rim around Legend banners */
+@keyframes legend-spin-kf {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes legend-spin-reverse-kf {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes legend-banner-enter-kf {
+  0% {
+    opacity: 0;
+    transform: scale(1.12) translate3d(0, -6px, 0);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.99) translate3d(0, 2px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes legend-banner-flash-kf {
+  0% {
+    opacity: 0.9;
+  }
+  45% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes legend-sheen-bold-kf {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  52% {
+    transform: translate3d(270%, 0, 0) skewX(-24deg);
+    opacity: 0.85;
+  }
+  60%, 100% {
+    transform: translate3d(270%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes legend-sheen-sweep-kf {
+  0% {
+    transform: translate3d(-135%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.72;
+  }
+  55% {
+    transform: translate3d(210%, 0, 0) skewX(-22deg);
+    opacity: 0.65;
+  }
+  62%, 100% {
+    transform: translate3d(210%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes legend-banner-aura-kf {
+  0%, 100% {
+    box-shadow:
+      0 0 24px -2px rgba(251, 191, 36, 0.72),
+      0 0 48px -6px rgba(249, 115, 22, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 40px 2px rgba(251, 191, 36, 0.96),
+      0 0 70px -2px rgba(244, 63, 94, 0.68);
+  }
+}
+
+/* Dramatic character emergence ("animasi muncul karakter") for Legend avatars */
+@keyframes legend-char-emerge-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 44px, 0) scale(0.38) rotate(-8deg);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(0, -14px, 0) scale(1.18) rotate(2deg);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(0, 4px, 0) scale(0.95) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+/* Clearly alive floating + breathing motion on Legend character portrait */
+@keyframes legend-avatar-float-kf {
+  0%, 100% {
+    transform: scale(1.04) translate3d(0, 3px, 0);
+  }
+  50% {
+    transform: scale(1.15) translate3d(0, -4px, 0);
+  }
+}
+
+/* Continuous pulsing golden shockwave loop around Legend avatar */
+@keyframes legend-shockwave-loop-kf {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.88);
+  }
+  65% {
+    opacity: 0.42;
+    transform: scale(1.42);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.62);
+  }
+}
+
+@keyframes legend-avatar-burst-kf {
+  0% {
+    opacity: 1;
+    transform: scale(0.65);
+  }
+  55% {
+    opacity: 0.65;
+    transform: scale(1.48);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.78);
+  }
+}
+
+@keyframes legend-spark-float-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.4);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(0, -8px, 0) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -40px, 0) scale(0.3);
+  }
+}
+
+@keyframes legend-gacha-reveal-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.76);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(0, -5px, 0) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Full-screen summoning cut-in keyframes */
+@keyframes legend-cutin-bg-kf {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes legend-cutin-slash-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120%, -50%, 0) rotate(-14deg) scaleY(0.2);
+  }
+  28% {
+    opacity: 0.95;
+    transform: translate3d(0%, -50%, 0) rotate(-14deg) scaleY(1.2);
+  }
+  65% {
+    opacity: 0;
+    transform: translate3d(115%, -50%, 0) rotate(-14deg) scaleY(0.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(115%, -50%, 0) rotate(-14deg) scaleY(0.2);
+  }
+}
+
+@keyframes legend-cutin-char-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 110px, 0) scale(0.26) rotate(-10deg);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(0, -18px, 0) scale(1.16) rotate(2deg);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(0, 5px, 0) scale(0.96) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes legend-cutin-banner-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.68);
+  }
+  48% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes legend-cutin-title-kf {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Applied classes */
+.legend-banner-kenburns {
+  animation: legend-kenburns-kf 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.legend-banner-rim-spin {
+  position: relative;
+  background: linear-gradient(135deg, #fde047, #f59e0b, #f43f5e, #fef08a, #fb923c);
+}
+
+.legend-banner-rim-glow {
+  background: conic-gradient(
+    from 0deg,
+    #fde047 0deg,
+    #f97316 70deg,
+    #f43f5e 140deg,
+    #fef9c3 210deg,
+    #fbbf24 285deg,
+    #fde047 360deg
+  );
+  animation: legend-spin-kf 4.2s linear infinite;
+  will-change: transform;
+}
+
+.legend-banner-enter {
+  animation: legend-banner-enter-kf 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.legend-banner-aura {
+  animation: legend-banner-aura-kf 2.6s ease-in-out infinite;
+}
+
+.legend-banner-enter-aura {
+  animation:
+    legend-banner-enter-kf 620ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    legend-banner-aura-kf 2.6s ease-in-out 620ms infinite;
+  will-change: transform, opacity;
+}
+
+.legend-banner-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(254, 240, 138, 0.24) 0deg 14deg,
+    rgba(251, 191, 36, 0) 14deg 36deg
+  );
+  animation: legend-spin-kf 16s linear infinite;
+  will-change: transform;
+}
+
+.legend-banner-flash {
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(254, 249, 195, 0.95) 0%,
+    rgba(251, 191, 36, 0.5) 40%,
+    rgba(249, 115, 22, 0) 76%
+  );
+  animation: legend-banner-flash-kf 850ms ease-out both;
+  will-change: opacity;
+}
+
+.legend-banner-sheen,
+.legend-banner-sheen-bold {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(254, 243, 199, 0.22) 32%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(251, 191, 36, 0.28) 68%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: legend-sheen-bold-kf 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.legend-mini-sheen {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(254, 249, 195, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: legend-sheen-sweep-kf 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.legend-avatar-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: legend-sheen-bold-kf 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.legend-char-enter {
+  animation: legend-char-emerge-kf 880ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.legend-char-idle,
+.legend-avatar-float {
+  animation: legend-avatar-float-kf 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.legend-avatar-orbit {
+  background: conic-gradient(
+    from 0deg,
+    #fde047,
+    #f97316,
+    #f43f5e,
+    #fef9c3,
+    #f59e0b,
+    #fde047
+  );
+  animation: legend-spin-kf 2.8s linear infinite;
+  will-change: transform;
+}
+
+.legend-avatar-orbit-outer {
+  animation: legend-spin-reverse-kf 6.5s linear infinite;
+  will-change: transform;
+}
+
+.legend-shockwave-loop {
+  border: 2.5px solid rgba(254, 240, 138, 0.92);
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.85);
+  animation: legend-shockwave-loop-kf 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.legend-avatar-burst {
+  border: 3px solid rgba(254, 240, 138, 0.96);
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.95);
+  animation: legend-avatar-burst-kf 960ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.legend-spark {
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 38%, #fbbf24 68%, rgba(251, 191, 36, 0) 100%);
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.9);
+  animation: legend-spark-float-kf 2.2s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.legend-gacha-reveal {
+  animation: legend-gacha-reveal-kf 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.legend-gacha-reveal-aura {
+  animation:
+    legend-gacha-reveal-kf 620ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    legend-banner-aura-kf 2.6s ease-in-out 620ms infinite;
+  will-change: transform, opacity;
+}
+
+/* Cut-In Reveal Overlay classes */
+.legend-cutin-backdrop {
+  animation: legend-cutin-bg-kf 240ms ease-out both;
+}
+
+.legend-cutin-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(254, 240, 138, 0.32) 0deg 10deg,
+    rgba(251, 191, 36, 0) 10deg 24deg
+  );
+  animation: legend-spin-kf 12s linear infinite;
+  will-change: transform;
+}
+
+.legend-cutin-slash {
+  background: linear-gradient(
+    90deg,
+    rgba(251, 191, 36, 0) 0%,
+    rgba(254, 249, 195, 0.95) 50%,
+    rgba(249, 115, 22, 0) 100%
+  );
+  animation: legend-cutin-slash-kf 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.legend-cutin-ring-a {
+  background: conic-gradient(
+    from 0deg,
+    #fef08a,
+    #f97316,
+    #f43f5e,
+    #fde047,
+    #fb923c,
+    #fef08a
+  );
+  animation: legend-spin-kf 2.4s linear infinite;
+  will-change: transform;
+}
+
+.legend-cutin-ring-b {
+  animation: legend-spin-reverse-kf 5.5s linear infinite;
+  will-change: transform;
+}
+
+.legend-cutin-char {
+  animation: legend-cutin-char-kf 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.legend-cutin-banner {
+  animation: legend-cutin-banner-kf 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.legend-cutin-title {
+  animation: legend-cutin-title-kf 520ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  will-change: transform, opacity;
+}
+
+.legend-cutin-spark {
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 42%, #f59e0b 75%, rgba(251, 191, 36, 0) 100%);
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.95);
+  animation: legend-spark-float-kf 1.9s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Smooth Animated On/Off Toggle Switch Effects */
+@keyframes switch-ripple-on {
+  0% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.9);
+  }
+}
+
+@keyframes switch-ripple-off {
+  0% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.7);
+  }
+}
+
+@keyframes switch-icon-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-35deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.switch-ripple-on {
+  animation: switch-ripple-on 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.switch-ripple-off {
+  animation: switch-ripple-off 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.switch-icon-pop {
+  animation: switch-icon-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Settings Overlay & Sub-page Smooth Slide Animations */
+@keyframes settings-overlay-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes settings-subpage-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.settings-overlay-enter {
+  animation: settings-overlay-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.settings-subpage-enter {
+  animation: settings-subpage-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Geometric Letter K Loading Screen */
+@keyframes k-splash-draw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes k-splash-runner {
+  0% {
+    stroke-dashoffset: 128;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  62% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -28;
+    opacity: 0;
+  }
+}
+
+@keyframes k-splash-glow {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes k-splash-float {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes k-splash-wordmark {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes k-splash-bar {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  100% {
+    transform: translate3d(210%, 0, 0);
+  }
+}
+
+.k-splash-stroke {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: k-splash-draw 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.k-splash-stroke-1 {
+  animation-delay: 40ms;
+}
+
+.k-splash-stroke-2 {
+  animation-delay: 190ms;
+}
+
+.k-splash-stroke-3 {
+  animation-delay: 320ms;
+}
+
+.k-splash-runner {
+  stroke-dasharray: 28 100;
+  stroke-dashoffset: 128;
+  opacity: 0;
+  animation: k-splash-runner 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.k-splash-runner-1 {
+  animation-delay: 640ms;
+}
+
+.k-splash-runner-2 {
+  animation-delay: 820ms;
+}
+
+.k-splash-runner-3 {
+  animation-delay: 980ms;
+}
+
+.k-splash-glow {
+  animation: k-splash-glow 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.k-splash-float {
+  animation: k-splash-float 2.4s ease-in-out 0.65s infinite;
+  will-change: transform;
+}
+
+.k-splash-wordmark {
+  animation: k-splash-wordmark 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.28s backwards;
+}
+
+.k-splash-bar {
+  animation: k-splash-bar 1.25s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not([data-user-replay="true"]):not([data-user-replay="true"] *),
+  *:not([data-user-replay="true"]):not([data-user-replay="true"] *)::before,
+  *:not([data-user-replay="true"]):not([data-user-replay="true"] *)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,435 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'aria.sukmawardana@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalRarity(data, field) {
+      return !(field in data) || data[field] in ['Normal', 'Rare', 'Epic', 'Legend'];
+    }
+
+    function isOptionalIdList(data, field, maxItems) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxItems);
+    }
+
+    function hasValidCounterCreate() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['lastId', 'updatedAt'])
+        && data.lastId is int
+        && data.lastId == 1
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidCounterUpdate() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['lastId', 'updatedAt'])
+        && data.lastId is int
+        && data.lastId == resource.data.lastId + 1
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidUsernameReservation(usernameLower) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['uid', 'username', 'memberNumber', 'createdAt'])
+        && data.uid == request.auth.uid
+        && usernameLower.matches('^[a-z0-9_.]{3,24}$')
+        && isNonEmptyString(data.username, 3, 24)
+        && data.memberNumber is int
+        && data.memberNumber >= 1
+        && data.createdAt is timestamp;
+    }
+
+    function hasValidUserProfileFields(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'uid', 'memberNumber', 'memberId', 'name',
+          'provider', 'watchSeconds', 'isPremium', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'memberNumber', 'memberId', 'name',
+          'username', 'usernameLower', 'provider',
+          'watchSeconds', 'isPremium', 'premiumUntil', 'bannerId',
+          'customBannerUrl', 'bannerEpisodeSlug',
+          'bannerEpisodeTitle', 'bannerPoster',
+          'avatarId', 'avatarUrl',
+          'avatarRarity', 'bannerRarity',
+          'points', 'pointWatchSeconds',
+          'unlockedAvatars', 'unlockedBanners',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.memberNumber is int
+        && data.memberNumber >= 1
+        && data.memberId is string
+        && data.memberId == string(data.memberNumber)
+        && isNonEmptyString(data.name, 1, 50)
+        && isOptionalString(data, 'username', 24)
+        && isOptionalString(data, 'usernameLower', 24)
+        && data.provider in ['google', 'username']
+        && data.watchSeconds is number
+        && data.watchSeconds >= 0
+        && data.watchSeconds <= 86400000
+        && data.isPremium is bool
+        && isOptionalNumber(data, 'premiumUntil', 0, 9999999999999)
+        && isOptionalString(data, 'bannerId', 64)
+        && isOptionalString(data, 'customBannerUrl', 1000)
+        && isOptionalString(data, 'bannerEpisodeSlug', 240)
+        && isOptionalString(data, 'bannerEpisodeTitle', 200)
+        && isOptionalString(data, 'bannerPoster', 1000)
+        && isOptionalString(data, 'avatarId', 64)
+        && isOptionalString(data, 'avatarUrl', 1000)
+        && isOptionalRarity(data, 'avatarRarity')
+        && isOptionalRarity(data, 'bannerRarity')
+        && (!('points' in data) || (data.points is number && data.points >= 0 && data.points <= 10000000))
+        && (!('pointWatchSeconds' in data) || (data.pointWatchSeconds is number && data.pointWatchSeconds >= 0 && data.pointWatchSeconds <= 600))
+        && isOptionalIdList(data, 'unlockedAvatars', 60)
+        && isOptionalIdList(data, 'unlockedBanners', 60)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidUserUpdate(userId) {
+      let data = request.resource.data;
+      return hasValidUserProfileFields(userId)
+        && data.uid == resource.data.uid
+        && data.memberNumber == resource.data.memberNumber
+        && data.memberId == resource.data.memberId
+        && data.provider == resource.data.provider
+        && data.createdAt == resource.data.createdAt
+        && data.watchSeconds >= resource.data.watchSeconds
+        && !data.diff(resource.data).affectedKeys().hasAny(['isPremium', 'premiumUntil']);
+    }
+
+    function hasValidAdminOrderUserUpdate(userId) {
+      let data = request.resource.data;
+      return data.uid == userId
+        && data.updatedAt == request.time
+        && (
+          (
+            data.diff(resource.data).affectedKeys().hasOnly(['isPremium', 'premiumUntil', 'updatedAt'])
+            && data.isPremium is bool
+            && isOptionalNumber(data, 'premiumUntil', 0, 9999999999999)
+          )
+          || (
+            data.diff(resource.data).affectedKeys().hasOnly(['points', 'updatedAt'])
+            && data.points is number
+            && data.points >= 0
+            && data.points <= 10000000
+          )
+        );
+    }
+
+    function hasValidPointPackage(data) {
+      return (data.packageId == 'pt_100' && data.amount == 2000 && data.points == 100)
+        || (data.packageId == 'pt_275' && data.amount == 5000 && data.points == 275)
+        || (data.packageId == 'pt_680' && data.amount == 10000 && data.points == 680)
+        || (data.packageId == 'pt_1750' && data.amount == 25000 && data.points == 1750)
+        || (data.packageId == 'pt_4200' && data.amount == 50000 && data.points == 4200);
+    }
+
+    function hasValidPaymentOrderCreate() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'uid', 'memberId', 'userName', 'amount', 'durationDays',
+          'method', 'targetNumber', 'senderName', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'memberId', 'userName', 'orderType', 'packageId', 'points',
+          'amount', 'durationDays',
+          'method', 'targetNumber', 'senderName', 'referenceCode',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && isNonEmptyString(data.memberId, 1, 16)
+        && isNonEmptyString(data.userName, 1, 50)
+        && data.amount is int
+        && data.durationDays is int
+        && data.method == 'dana'
+        && data.targetNumber == '081572987102'
+        && isNonEmptyString(data.senderName, 2, 60)
+        && isOptionalString(data, 'referenceCode', 64)
+        && data.status == 'pending'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && (
+          (
+            (!('orderType' in data) || data.orderType == 'premium')
+            && data.amount == 5000
+            && data.durationDays == 7
+            && !('packageId' in data)
+            && !('points' in data)
+          )
+          || (
+            'orderType' in data
+            && data.orderType == 'points'
+            && data.durationDays == 0
+            && 'packageId' in data
+            && 'points' in data
+            && data.points is int
+            && hasValidPointPackage(data)
+          )
+        );
+    }
+
+    function hasValidPaymentOrderAdminUpdate() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'uid', 'memberId', 'userName', 'amount', 'durationDays',
+          'method', 'targetNumber', 'senderName', 'status',
+          'createdAt', 'updatedAt', 'reviewedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'memberId', 'userName', 'orderType', 'packageId', 'points', 'diamonds',
+          'amount', 'durationDays',
+          'method', 'targetNumber', 'senderName', 'referenceCode',
+          'status', 'approvedUntil', 'createdAt', 'updatedAt', 'reviewedAt'
+        ])
+        && data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedUntil', 'reviewedAt', 'updatedAt'])
+        && resource.data.status == 'pending'
+        && data.status in ['approved', 'rejected']
+        && data.uid == resource.data.uid
+        && data.createdAt == resource.data.createdAt
+        && isOptionalNumber(data, 'approvedUntil', 0, 9999999999999)
+        && data.reviewedAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function hasValidBookmark(slug) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['slug', 'title', 'poster', 'savedAt'])
+        && data.keys().hasOnly(['slug', 'title', 'poster', 'type', 'status', 'rating', 'savedAt'])
+        && data.slug == slug
+        && isNonEmptyString(data.slug, 1, 200)
+        && isNonEmptyString(data.title, 1, 300)
+        && data.poster is string
+        && data.poster.size() <= 1000
+        && isOptionalString(data, 'type', 60)
+        && isOptionalString(data, 'status', 60)
+        && isOptionalString(data, 'rating', 30)
+        && data.savedAt is number;
+    }
+
+    function hasValidHistory(episodeSlug) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'animeSlug', 'animeTitle', 'poster',
+          'episodeSlug', 'episodeNumber', 'episodeTitle', 'watchedAt'
+        ])
+        && data.keys().hasOnly([
+          'animeSlug', 'animeTitle', 'poster',
+          'episodeSlug', 'episodeNumber', 'episodeTitle', 'watchedAt'
+        ])
+        && data.episodeSlug == episodeSlug
+        && isNonEmptyString(data.animeSlug, 1, 200)
+        && isNonEmptyString(data.animeTitle, 1, 300)
+        && data.poster is string
+        && data.poster.size() <= 1000
+        && isNonEmptyString(data.episodeSlug, 1, 240)
+        && isNonEmptyString(data.episodeNumber, 1, 32)
+        && isNonEmptyString(data.episodeTitle, 1, 300)
+        && data.watchedAt is number;
+    }
+
+    function hasValidComment() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'targetKey', 'uid', 'author', 'memberId',
+          'level', 'rank', 'isVerified', 'text', 'createdAt',
+          'avatarId', 'avatarUrl', 'avatarRarity',
+          'bannerId', 'bannerRarity', 'customBannerUrl',
+          'bannerPoster', 'bannerEpisodeTitle'
+        ])
+        && isNonEmptyString(data.targetKey, 1, 240)
+        && data.uid == request.auth.uid
+        && isNonEmptyString(data.author, 1, 50)
+        && isNonEmptyString(data.memberId, 1, 16)
+        && data.level is int
+        && data.level >= 1
+        && data.level <= 999
+        && isNonEmptyString(data.rank, 1, 40)
+        && isNonEmptyString(data.text, 1, 1000)
+        && data.isVerified is bool
+        && isOptionalString(data, 'avatarId', 64)
+        && isOptionalString(data, 'avatarUrl', 1000)
+        && isOptionalRarity(data, 'avatarRarity')
+        && isOptionalString(data, 'bannerId', 64)
+        && isOptionalRarity(data, 'bannerRarity')
+        && isOptionalString(data, 'customBannerUrl', 1000)
+        && isOptionalString(data, 'bannerPoster', 1000)
+        && isOptionalString(data, 'bannerEpisodeTitle', 200)
+        && data.createdAt is number;
+    }
+
+    function hasValidGlobalChatMessage() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'uid', 'author', 'memberId', 'level', 'rank', 'isVerified', 'text', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'author', 'memberId', 'level', 'rank', 'isVerified', 'text', 'createdAt',
+          'avatarId', 'avatarUrl', 'avatarRarity',
+          'bannerId', 'bannerRarity', 'bannerPoster', 'bannerEpisodeTitle'
+        ])
+        && data.uid == request.auth.uid
+        && isNonEmptyString(data.author, 1, 50)
+        && isNonEmptyString(data.memberId, 1, 16)
+        && data.level is int
+        && data.level >= 1
+        && data.level <= 999
+        && isNonEmptyString(data.rank, 1, 40)
+        && data.isVerified is bool
+        && isNonEmptyString(data.text, 1, 500)
+        && isOptionalString(data, 'avatarId', 64)
+        && isOptionalString(data, 'avatarUrl', 1000)
+        && isOptionalRarity(data, 'avatarRarity')
+        && isOptionalString(data, 'bannerId', 64)
+        && isOptionalRarity(data, 'bannerRarity')
+        && isOptionalString(data, 'bannerPoster', 1000)
+        && isOptionalString(data, 'bannerEpisodeTitle', 200)
+        && data.createdAt == request.time;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Server connectivity probe doc (single-doc get only)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Sequential Member ID Counter starting at 1
+    match /counters/members {
+      allow get: if isAuthenticated();
+      allow list: if false;
+      allow create: if isAuthenticated()
+        && hasValidCounterCreate()
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isAuthenticated()
+        && hasValidCounterUpdate()
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow delete: if false;
+    }
+
+    // Unique Username Reservations
+    match /usernames/{usernameLower} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+      allow create: if isAuthenticated()
+        && hasValidUsernameReservation(usernameLower)
+        && !exists(/databases/$(database)/documents/usernames/$(usernameLower));
+      allow update, delete: if false;
+    }
+
+    // User Profiles (no PII stored here)
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && hasValidUserProfileFields(userId)
+        && request.resource.data.isPremium == false
+        && !('premiumUntil' in request.resource.data)
+        && getAfter(/databases/$(database)/documents/counters/members).data.lastId == request.resource.data.memberNumber;
+      allow update: if (isOwner(userId) && hasValidUserUpdate(userId))
+        || (isAdmin() && hasValidAdminOrderUserUpdate(userId));
+      allow delete: if false;
+
+      match /private/{docId} {
+        allow get: if isOwner(userId) && docId == 'account';
+        allow list, delete: if false;
+        allow create, update: if isOwner(userId)
+          && docId == 'account'
+          && request.resource.data.keys().hasOnly(['email', 'updatedAt'])
+          && request.resource.data.email is string
+          && request.resource.data.email.size() <= 320
+          && request.resource.data.updatedAt is timestamp;
+      }
+
+      match /bookmarks/{slug} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && hasValidBookmark(slug);
+        allow delete: if isOwner(userId);
+      }
+
+      match /history/{episodeSlug} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && hasValidHistory(episodeSlug);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Real User Comments (no bot comments)
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && hasValidComment();
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Real User Episode Likes
+    match /episodes/{episodeSlug}/likes/{userId} {
+      allow read: if true;
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['likedAt'])
+        && request.resource.data.likedAt is number;
+      allow update: if false;
+      allow delete: if isOwner(userId);
+    }
+
+    // Manual DANA Payment Orders (Rp 5.000 / 7 days)
+    match /payment_orders/{orderId} {
+      allow get: if isValidId(orderId) && (isAdmin() || (isAuthenticated() && resource.data.uid == request.auth.uid));
+      allow list: if isAdmin() || (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow create: if isAuthenticated() && isValidId(orderId) && hasValidPaymentOrderCreate();
+      allow update: if isAdmin() && isValidId(orderId) && hasValidPaymentOrderAdminUpdate();
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Real-time Global Community Chat
+    match /global_chat/{messageId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidId(messageId) && hasValidGlobalChatMessage();
+      allow update: if false;
+      allow delete: if isValidId(messageId) && ((isAuthenticated() && resource.data.uid == request.auth.uid) || isAdmin());
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

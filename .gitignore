@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+dev-dist/
+public/assets/aistudio/Screenrecorder-2026-12-17-17-38-06-930_d14042e6.mp4
+public/assets/aistudio/Screenrecorder-2026-12-19-06-06-13-504_45c1124d.mp4
+public/assets/aistudio/Screenshot_2026-12-19-16-17-11-148_com.android.chrome_85bdab5e.jpg
+public/assets/aistudio/Screenshot_2026-12-19-16-19-17-310_com.android.chrome_ab038e6f.jpg

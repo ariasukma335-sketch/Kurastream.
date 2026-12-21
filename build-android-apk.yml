@@ -1,0 +1,192 @@
+name: Build KuraStream Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: 'URL publik aplikasi KuraStream yang sudah di-Publish (diawali https://)'
+        required: true
+        default: 'https://wajikanime-stream.ai.studio'
+        type: string
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Create Capacitor Android shell
+        env:
+          INPUT_APP_URL: ${{ inputs.app_url }}
+        run: |
+          mkdir -p android-shell/www
+          node -e '
+            const fs = require("fs");
+            const raw = (process.env.INPUT_APP_URL || "").trim();
+            let parsed;
+            try {
+              parsed = new URL(raw);
+            } catch {
+              throw new Error("APP_URL tidak valid. Harus diawali https://");
+            }
+            if (parsed.protocol !== "https:") {
+              throw new Error("APP_URL wajib memakai https://");
+            }
+            const cleanUrl = parsed.origin + (parsed.pathname === "/" ? "" : parsed.pathname);
+
+            fs.writeFileSync("android-shell/package.json", JSON.stringify({
+              name: "kurastream-android-shell",
+              private: true,
+              version: "1.0.0"
+            }, null, 2));
+
+            fs.writeFileSync("android-shell/capacitor.config.json", JSON.stringify({
+              appId: "app.kurastream.mobile",
+              appName: "KuraStream",
+              webDir: "www",
+              backgroundColor: "#07070B",
+              server: {
+                url: cleanUrl,
+                cleartext: false
+              },
+              plugins: {
+                FirebaseAuthentication: {
+                  skipNativeAuth: true,
+                  providers: ["google.com"]
+                },
+                StatusBar: {
+                  overlaysWebView: false,
+                  style: "DARK",
+                  backgroundColor: "#07070B"
+                }
+              },
+              android: {
+                allowMixedContent: true,
+                backgroundColor: "#07070B",
+                adjustMarginsForEdgeToEdge: "force"
+              }
+            }, null, 2));
+
+            fs.writeFileSync("android-shell/www/index.html", `<!doctype html>
+          <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>KuraStream</title>
+          <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#07070B;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px}</style>
+          </head><body><div><h1>KuraStream</h1><p>Pastikan HP terhubung ke internet lalu buka kembali aplikasi.</p></div></body></html>`);
+          '
+
+      - name: Install Capacitor plugins and add Android project
+        working-directory: android-shell
+        run: |
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-firebase/authentication@7 @capacitor/status-bar@7 @capacitor/screen-orientation@7
+          npx cap add android
+          node -e '
+            const fs = require("fs");
+            const varsPath = "android/variables.gradle";
+            if (fs.existsSync(varsPath)) {
+              let content = fs.readFileSync(varsPath, "utf8");
+              if (!content.includes("rgcfaIncludeGoogle")) {
+                content = content.replace(/ext\s*\{/, "ext {\n    rgcfaIncludeGoogle = true");
+                fs.writeFileSync(varsPath, content);
+              }
+            }
+
+            // Ensure status bar and navigation bar stay dark and never overlap the WebView (Android 15/16)
+            const stylesPath = "android/app/src/main/res/values/styles.xml";
+            if (fs.existsSync(stylesPath)) {
+              let styles = fs.readFileSync(stylesPath, "utf8");
+              if (!styles.includes("xmlns:tools")) {
+                styles = styles.replace("<resources>", "<resources xmlns:tools=\"http://schemas.android.com/tools\">");
+              }
+              const items = [
+                "<item name=\"android:statusBarColor\">#07070B</item>",
+                "<item name=\"android:navigationBarColor\">#07070B</item>",
+                "<item name=\"android:windowLightStatusBar\">false</item>",
+                "<item name=\"android:windowOptOutEdgeToEdgeEnforcement\" tools:ignore=\"NewApi\">true</item>"
+              ];
+              for (const item of items) {
+                const key = item.match(/name="([^"]+)"/)[1];
+                if (!styles.includes(key)) {
+                  styles = styles.replace(/(<style[^>]*name="AppTheme\.NoActionBar"[^>]*>)/, `$1\n        ${item}`);
+                }
+              }
+              fs.writeFileSync(stylesPath, styles);
+            }
+
+            // Allow free landscape rotation for anime playback without reloading the WebView
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            if (fs.existsSync(manifestPath)) {
+              let manifest = fs.readFileSync(manifestPath, "utf8");
+              manifest = manifest.replace(/\s*android:screenOrientation="portrait"/g, "");
+              if (!manifest.includes("android:configChanges=")) {
+                manifest = manifest.replace(
+                  /(<activity[^>]*MainActivity"[^>]*)/,
+                  "$1 android:configChanges=\"orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation\""
+                );
+              }
+              fs.writeFileSync(manifestPath, manifest);
+            }
+          '
+          npx cap sync android
+
+      - name: Write google-services.json if secret is set
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android-shell/android/app/google-services.json
+            echo "google-services.json berhasil dipasang."
+          else
+            echo "::warning::Secret GOOGLE_SERVICES_JSON belum diset. Tambahkan dari Firebase Console (package: app.kurastream.mobile) agar dialog Pilih akun Google native aktif."
+            node -e '
+              const fs = require("fs");
+              const cfgPath = "firebase-applet-config.json";
+              const stringsPath = "android-shell/android/app/src/main/res/values/strings.xml";
+              if (fs.existsSync(cfgPath) && fs.existsSync(stringsPath)) {
+                const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+                const clientId = (cfg.oAuthClientId || "").trim();
+                let xml = fs.readFileSync(stringsPath, "utf8");
+                if (clientId && !xml.includes("default_web_client_id")) {
+                  xml = xml.replace("</resources>", `    <string name="default_web_client_id" translatable="false">${clientId}</string>\n</resources>`);
+                  fs.writeFileSync(stringsPath, xml);
+                  console.log("Fallback default_web_client_id ditambahkan dari firebase-applet-config.json.");
+                }
+              }
+            '
+          fi
+
+      - name: Print Debug SHA-1 & Build Debug APK
+        working-directory: android-shell/android
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew signingReport --no-daemon | grep -E "Variant:|SHA1:|SHA-256:" || true
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload KuraStream APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KuraStream-APK
+          path: android-shell/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

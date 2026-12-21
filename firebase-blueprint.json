@@ -1,0 +1,223 @@
+{
+  "entities": {
+    "Counter": {
+      "title": "Counter",
+      "description": "Atomic sequential counter starting from 1 for assigning member IDs.",
+      "type": "object",
+      "properties": {
+        "lastId": { "type": "integer", "description": "Latest assigned sequential member ID starting at 1" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lastId", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique lowercase username reservation mapped to UID and member number.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "memberNumber": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "memberNumber", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with sequential memberId, watch time, and Warrior-Immortal rank progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "memberNumber": { "type": "integer" },
+        "memberId": { "type": "string" },
+        "name": { "type": "string" },
+        "username": { "type": "string" },
+        "usernameLower": { "type": "string" },
+        "provider": { "type": "string", "enum": ["google", "username"] },
+        "watchSeconds": { "type": "number" },
+        "isPremium": { "type": "boolean" },
+        "premiumUntil": { "type": "number", "description": "Epoch ms expiration timestamp set by admin upon approving a DANA payment" },
+        "bannerId": { "type": "string" },
+        "customBannerUrl": { "type": "string" },
+        "bannerEpisodeSlug": { "type": "string" },
+        "bannerEpisodeTitle": { "type": "string" },
+        "bannerPoster": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "avatarRarity": { "type": "string", "enum": ["Normal", "Rare", "Epic", "Legend"] },
+        "bannerRarity": { "type": "string", "enum": ["Normal", "Rare", "Epic", "Legend"] },
+        "points": { "type": "integer" },
+        "pointWatchSeconds": { "type": "integer" },
+        "unlockedAvatars": { "type": "array", "items": { "type": "string" } },
+        "unlockedBanners": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "memberNumber", "memberId", "name", "provider", "watchSeconds", "isPremium", "createdAt", "updatedAt"]
+    },
+    "PrivateAccountInfo": {
+      "title": "PrivateAccountInfo",
+      "description": "PII-isolated private account email metadata accessible only to the owning user.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "updatedAt"]
+    },
+    "BookmarkItem": {
+      "title": "BookmarkItem",
+      "description": "User saved anime bookmark.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string" },
+        "title": { "type": "string" },
+        "poster": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "rating": { "type": "string" },
+        "savedAt": { "type": "number" }
+      },
+      "required": ["slug", "title", "poster", "savedAt"]
+    },
+    "WatchHistoryItem": {
+      "title": "WatchHistoryItem",
+      "description": "User episode watch history entry.",
+      "type": "object",
+      "properties": {
+        "animeSlug": { "type": "string" },
+        "animeTitle": { "type": "string" },
+        "poster": { "type": "string" },
+        "episodeSlug": { "type": "string" },
+        "episodeNumber": { "type": "string" },
+        "episodeTitle": { "type": "string" },
+        "watchedAt": { "type": "number" }
+      },
+      "required": ["animeSlug", "animeTitle", "episodeSlug", "episodeNumber", "episodeTitle", "watchedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Real user comment on an anime or episode.",
+      "type": "object",
+      "properties": {
+        "targetKey": { "type": "string" },
+        "uid": { "type": "string" },
+        "author": { "type": "string" },
+        "memberId": { "type": "string" },
+        "level": { "type": "integer" },
+        "rank": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "avatarId": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "avatarRarity": { "type": "string", "enum": ["Normal", "Rare", "Epic", "Legend"] },
+        "bannerId": { "type": "string" },
+        "bannerRarity": { "type": "string", "enum": ["Normal", "Rare", "Epic", "Legend"] },
+        "customBannerUrl": { "type": "string" },
+        "bannerPoster": { "type": "string" },
+        "bannerEpisodeTitle": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["targetKey", "uid", "author", "memberId", "level", "rank", "isVerified", "text", "createdAt"]
+    },
+    "EpisodeLike": {
+      "title": "EpisodeLike",
+      "description": "Per-user episode like marker.",
+      "type": "object",
+      "properties": {
+        "likedAt": { "type": "number" }
+      },
+      "required": ["likedAt"]
+    },
+    "PaymentOrder": {
+      "title": "PaymentOrder",
+      "description": "Manual DANA payment confirmation request for 7-day KuraStream Premium (Rp 5.000).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "memberId": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "orderType": { "type": "string", "enum": ["premium", "points"] },
+        "packageId": { "type": "string", "enum": ["pt_100", "pt_275", "pt_680", "pt_1750", "pt_4200"] },
+        "points": { "type": "integer" },
+        "amount": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "method": { "type": "string", "enum": ["dana"] },
+        "targetNumber": { "type": "string", "enum": ["081572987102"] },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "referenceCode": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "approvedUntil": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "memberId", "userName", "amount", "durationDays", "method", "targetNumber", "senderName", "status", "createdAt", "updatedAt"]
+    },
+    "GlobalChatMessage": {
+      "title": "GlobalChatMessage",
+      "description": "Real-time global community chat message sent by an authenticated KuraStream member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "author": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "memberId": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "level": { "type": "integer" },
+        "rank": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "isVerified": { "type": "boolean" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "avatarId": { "type": "string", "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 1000 },
+        "avatarRarity": { "type": "string", "enum": ["Normal", "Rare", "Epic", "Legend"] },
+        "bannerId": { "type": "string", "maxLength": 64 },
+        "bannerRarity": { "type": "string", "enum": ["Normal", "Rare", "Epic", "Legend"] },
+        "bannerPoster": { "type": "string", "maxLength": 1000 },
+        "bannerEpisodeTitle": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "author", "memberId", "level", "rank", "isVerified", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/Counter" },
+      "description": "Atomic sequential ID counter (counterId = 'members')."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique username reservations preventing duplicate usernames."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles with sequential memberId starting from 1."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateAccountInfo" },
+      "description": "Owner-only PII storage (account email)."
+    },
+    "/users/{userId}/bookmarks/{slug}": {
+      "schema": { "$ref": "#/entities/BookmarkItem" },
+      "description": "Owner-only saved anime bookmarks."
+    },
+    "/users/{userId}/history/{episodeSlug}": {
+      "schema": { "$ref": "#/entities/WatchHistoryItem" },
+      "description": "Owner-only episode watch history."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Publicly readable comments posted by authenticated users."
+    },
+    "/episodes/{episodeSlug}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/EpisodeLike" },
+      "description": "Per-user episode likes."
+    },
+    "/payment_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PaymentOrder" },
+      "description": "Manual DANA payment orders submitted by users and reviewed by the app owner."
+    },
+    "/global_chat/{messageId}": {
+      "schema": { "$ref": "#/entities/GlobalChatMessage" },
+      "description": "Publicly readable real-time global community chat messages posted by authenticated users."
+    }
+  }
+}
