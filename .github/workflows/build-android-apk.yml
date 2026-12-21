@@ -173,12 +173,42 @@ jobs:
             '
           fi
 
+      - name: Cache Android debug keystore (keep SHA-1 identical across builds)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: kurastream-android-debug-keystore-v1
+
+      - name: Ensure persistent debug keystore exists
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Print Debug SHA-1 & Build Debug APK
         working-directory: android-shell/android
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
-          ./gradlew signingReport --no-daemon | grep -E "Variant:|SHA1:|SHA-256:" || true
+          SHA1=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | awk -F'SHA1: ' '/SHA1:/{print $2}' | xargs)
+          echo "DEBUG SHA-1 (TETAP): $SHA1"
+          {
+            echo "### KuraStream Android APK — Info Google Sign-In"
+            echo ""
+            echo "- **Package Name:** \`app.kurastream.mobile\`"
+            echo "- **SHA-1 (tetap di semua build):** \`$SHA1\`"
+            echo "- **Firebase Project:** \`gen-lang-client-0097380522\`"
+            echo "- **GitHub Secret:** \`GOOGLE_SERVICES_JSON\` (isi file \`google-services.json\` dari Firebase Console)"
+          } >> "$GITHUB_STEP_SUMMARY"
           ./gradlew assembleDebug --no-daemon
 
       - name: Upload KuraStream APK artifact

@@ -434,11 +434,15 @@ export async function loginWithGoogle(): Promise<{memberId: string; isNew: boole
         msg.includes('matching credential')
       ) {
         throw new AuthErrorWithHelp(
-          'Login Google native APK belum cocok dengan Firebase Console. Pastikan package app.kurastream.mobile, SHA-1 debug APK, dan google-services.json sudah terpasang di GitHub Secrets.',
+          `Login Google native APK belum cocok dengan Firebase Console (${FIREBASE_PROJECT_ID}). Pastikan package "app.kurastream.mobile", SHA-1 debug APK (dari GitHub Actions), dan secret GOOGLE_SERVICES_JSON sudah terpasang.`,
           {unauthorizedDomain: true},
         );
       }
-      throw mapFirebaseAuthError(error);
+      const rawDetail = error instanceof Error ? error.message : String(error);
+      throw new AuthErrorWithHelp(
+        `Login Google APK gagal: ${rawDetail.slice(0, 160)}. Pastikan SHA-1 & google-services.json cocok, atau masuk lewat tab Username.`,
+        {unauthorizedDomain: true},
+      );
     }
   }
 

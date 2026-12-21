@@ -82,6 +82,7 @@ export function MangaHomeView({
             <img
               src={featured.cover}
               alt={featured.title}
+              referrerPolicy="no-referrer"
               className="absolute inset-0 h-full w-full object-cover opacity-40"
             />
           )}
